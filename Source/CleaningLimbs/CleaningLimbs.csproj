@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugType>embedded</DebugType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>embedded</DebugType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" />
+    <PackageReference Include="Lib.Harmony" Version="2.4.3">
+      <ExcludeAssets>runtime</ExcludeAssets>
+      <IncludeAssets>compile; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Publicize Include="Assembly-CSharp" />
+  </ItemGroup>
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="setlocal ENABLEDELAYEDEXPANSION&#xD;&#xA;&#xD;&#xA;if $(ConfigurationName) neq Release (&#xD;&#xA;echo COMPILE IN RELEASE MODE!&#xD;&#xA;exit /b 1&#xD;&#xA;)&#xD;&#xA;&#xD;&#xA;set &quot;FullVer=$(AssemblyVersion)&quot;&#xD;&#xA;for /f &quot;tokens=1,2 delims=.&quot; %25%25a in (&quot;%25FullVer%25&quot;) do set &quot;ShortVer=%25%25a.%25%25b&quot;&#xD;&#xA;xcopy &quot;$(TargetPath)&quot; &quot;$(ProjectDir)..\..\%25ShortVer%25\Assemblies\&quot; /i /y&#xD;&#xA;&#xD;&#xA;set dir=$(TargetDir)&#xD;&#xA;if &quot;x!dir:RimWorld\Mods=!&quot; neq &quot;x%2525dir%2525&quot; D:\0Stuff\2Games\RimWorld\_mods\_deploy.bat $(TargetName)" />
+  </Target>
+</Project>
